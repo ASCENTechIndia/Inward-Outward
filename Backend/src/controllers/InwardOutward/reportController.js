@@ -421,8 +421,6 @@ const getOutwardRegReport = async (req, res) => {
       bind.type = type;
     }
 
-    console.log(query);
-
     const result = await connection.execute(query, bind, {
       outFormat: oracledb.OUT_FORMAT_OBJECT,
     });
