@@ -336,11 +336,22 @@ const FrmDirectOutwardEntry = () => {
       const res = await apiService.post("aoio_outward_ins", payload);
 
       if (res?.data?.success && res?.data?.errorCode === -100) {
-        alert(
-          `${res.data.errorMessage}\n\n` +
+        const flagPayload = {
+          type: "DOWT",
+          outId: res.data.outwardId,
+          outNumber: res.data.outwardNo
+        }
+
+        const flagResponse = await apiService.post("updateOutwardFlag", flagPayload);
+
+        if (flagResponse.data.success) {
+          alert(
+            `${res.data.errorMessage}\n\n` +
             `Outward ID: ${res.data.outwardId}\n` +
             `Outward No: ${res.data.outwardNo}`,
-        );
+          );
+        }
+
 
         // Reset the entire form back to defaults
         reset({
@@ -392,9 +403,8 @@ const FrmDirectOutwardEntry = () => {
             <input
               type="text"
               placeholder="Enter outward no."
-              className={`form-input-box ${
-                errors.deptOutwardNo ? "border-red-500" : ""
-              }`}
+              className={`form-input-box ${errors.deptOutwardNo ? "border-red-500" : ""
+                }`}
               {...register("deptOutwardNo", {
                 required: "विभाग जावक क्र आवश्यक आहे",
               })}
@@ -411,9 +421,8 @@ const FrmDirectOutwardEntry = () => {
             <Label text="दिनांक : " required />
             <input
               type="date"
-              className={`form-input-box ${
-                errors.date ? "border-red-500" : ""
-              }`}
+              className={`form-input-box ${errors.date ? "border-red-500" : ""
+                }`}
               {...register("date", { required: "दिनांक आवश्यक आहे" })}
             />
             {errors.date && (
@@ -534,9 +543,8 @@ const FrmDirectOutwardEntry = () => {
             <input
               type="text"
               placeholder="Enter related inward no."
-              className={`form-input-box ${
-                errors.relatedInwardNo ? "border-red-500" : ""
-              }`}
+              className={`form-input-box ${errors.relatedInwardNo ? "border-red-500" : ""
+                }`}
               {...register("relatedInwardNo", {
                 required: "संबंधित आवक क्रमांक आवश्यक आहे",
                 validate: (v) =>
@@ -567,9 +575,8 @@ const FrmDirectOutwardEntry = () => {
             <textarea
               rows={2}
               placeholder="Enter receiver name"
-              className={`form-input-box resize-none ${
-                errors.receiverName ? "border-red-500" : ""
-              }`}
+              className={`form-input-box resize-none ${errors.receiverName ? "border-red-500" : ""
+                }`}
               {...register("receiverName", {
                 required: "प्राप्तकर्ताचे नाव आवश्यक आहे",
                 validate: (v) =>
@@ -599,9 +606,8 @@ const FrmDirectOutwardEntry = () => {
             <textarea
               rows={2}
               placeholder="Enter subject"
-              className={`form-input-box resize-none ${
-                errors.subject ? "border-red-500" : ""
-              }`}
+              className={`form-input-box resize-none ${errors.subject ? "border-red-500" : ""
+                }`}
               {...register("subject", {
                 required: "विषय आवश्यक आहे",
               })}
@@ -697,21 +703,21 @@ const FrmDirectOutwardEntry = () => {
             </button>
             {ccFields?.filter((f) => Object.values(f).some((v) => v)).length >
               0 && (
-              <p className="text-xs text-slate-500 mt-1">
-                {
-                  ccFields.filter((f) =>
-                    [
-                      "prabhag",
-                      "ccDepartment",
-                      "purpose",
-                      "designation",
-                      "employeeName",
-                    ].some((k) => f[k]),
-                  ).length
-                }{" "}
-                CC row(s) filled
-              </p>
-            )}
+                <p className="text-xs text-slate-500 mt-1">
+                  {
+                    ccFields.filter((f) =>
+                      [
+                        "prabhag",
+                        "ccDepartment",
+                        "purpose",
+                        "designation",
+                        "employeeName",
+                      ].some((k) => f[k]),
+                    ).length
+                  }{" "}
+                  CC row(s) filled
+                </p>
+              )}
           </div>
         </div>
 
@@ -929,17 +935,16 @@ const FrmDirectOutwardEntry = () => {
                                 }
                                 className={`form-input-box w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm
                                   focus:outline-none focus:ring-2 focus:ring-blue-500/40
-                                  ${
-                                    !getValues(`cc.${index}.designation`) ||
+                                  ${!getValues(`cc.${index}.designation`) ||
                                     !getValues(`cc.${index}.ccDepartment`)
-                                      ? "bg-slate-100 cursor-not-allowed"
-                                      : ""
+                                    ? "bg-slate-100 cursor-not-allowed"
+                                    : ""
                                   }`}
                                 {...register(`cc.${index}.employeeName`)}
                               >
                                 <option value="">
                                   {getValues(`cc.${index}.designation`) &&
-                                  getValues(`cc.${index}.ccDepartment`)
+                                    getValues(`cc.${index}.ccDepartment`)
                                     ? "-- Select --"
                                     : "-- Select Designation & Department first --"}
                                 </option>

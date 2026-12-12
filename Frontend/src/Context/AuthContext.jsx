@@ -110,67 +110,67 @@ export const AuthProvider = ({ children }) => {
 
   const isSSO =
     new URLSearchParams(window.location.search).get("sso") === "true";
-  useEffect(() => {
-    const init = async () => {
-      if (isSSO) {
-        setLoading(false);
-        return;
-      }
+  // useEffect(() => {
+  //   const init = async () => {
+  //     if (isSSO) {
+  //       setLoading(false);
+  //       return;
+  //     }
 
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          const decoded = jwtDecode(token);
-          if (decoded.exp * 1000 < Date.now()) {
-            localStorage.clear();
-          } else {
-            const userData = {
-              userId: decoded.userId,
-              username: localStorage.getItem("username"),
-              deptId: localStorage.getItem("deptid"),
-              ulbId: localStorage.getItem("ulbId"),
-              collcenterid: localStorage.getItem("collcenterid"),
-              lastLogin: localStorage.getItem("lastlogin"),
-              lastLogout: localStorage.getItem("lastlogout"),
-              prabhagName: localStorage.getItem("prabhagName"),
-              prabhagID: localStorage.getItem("prabhagID"),
-              corporation: localStorage.getItem("corporation"),
-              desigId: localStorage.getItem("desigId") || "",
-              token,
-            };
-            setUser(userData);
-            sessionStorage.setItem("inwardSession", "true");
-            localStorage.setItem("inwardSession", "true");
-            setLoading(false);
-            return;
-          }
-        } catch (error) {
-          console.error("Error decoding token:", error);
-          localStorage.clear();
-        }
-      }
+  //     const token = localStorage.getItem("token");
+  //     if (token) {
+  //       try {
+  //         const decoded = jwtDecode(token);
+  //         if (decoded.exp * 1000 < Date.now()) {
+  //           localStorage.clear();
+  //         } else {
+  //           const userData = {
+  //             userId: decoded.userId,
+  //             username: localStorage.getItem("username"),
+  //             deptId: localStorage.getItem("deptid"),
+  //             ulbId: localStorage.getItem("ulbId"),
+  //             collcenterid: localStorage.getItem("collcenterid"),
+  //             lastLogin: localStorage.getItem("lastlogin"),
+  //             lastLogout: localStorage.getItem("lastlogout"),
+  //             prabhagName: localStorage.getItem("prabhagName"),
+  //             prabhagID: localStorage.getItem("prabhagID"),
+  //             corporation: localStorage.getItem("corporation"),
+  //             desigId: localStorage.getItem("desigId") || "",
+  //             token,
+  //           };
+  //           setUser(userData);
+  //           sessionStorage.setItem("inwardSession", "true");
+  //           localStorage.setItem("inwardSession", "true");
+  //           setLoading(false);
+  //           return;
+  //         }
+  //       } catch (error) {
+  //         console.error("Error decoding token:", error);
+  //         localStorage.clear();
+  //       }
+  //     }
 
-      try {
-        const res = await axios.get(`${API_BASE_URL}/me`, {
-          withCredentials: true,
-        });
-        if (res.data?.user) {
-          setUser(res.data.user);
-          sessionStorage.setItem("inwardSession", "true");
-          localStorage.setItem("inwardSession", "true");
-        } else {
-          setUser(null);
-        }
-      } catch(error) {
-        console.error("ME API ERROR:", error.response?.data);
-        setUser(null);
-      }
+  //     try {
+  //       const res = await axios.get(`${API_BASE_URL}/me`, {
+  //         withCredentials: true,
+  //       });
+  //       if (res.data?.user) {
+  //         setUser(res.data.user);
+  //         sessionStorage.setItem("inwardSession", "true");
+  //         localStorage.setItem("inwardSession", "true");
+  //       } else {
+  //         setUser(null);
+  //       }
+  //     } catch(error) {
+  //       console.error("ME API ERROR:", error.response?.data);
+  //       setUser(null);
+  //     }
 
-      setLoading(false);
-    };
+  //     setLoading(false);
+  //   };
 
-    init();
-  }, [API_BASE_URL]);
+  //   init();
+  // }, [API_BASE_URL]);
 
   const login = (userData, token, userConfig) => {
     try {

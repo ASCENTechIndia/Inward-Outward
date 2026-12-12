@@ -39,6 +39,7 @@ import FrmTransferDtlsRpt from "./Pages/Reports/FrmTransferDtlsRpt.jsx";
 import FrmOutwardRegRpt from "./Pages/Reports/FrmOutwardRegRpt.jsx";
 import RptFileMoveTrack from "./Pages/Reports/RptFileMoveTrack.jsx";
 import FrmDirectOutwardEntry from "./Pages/Outward/FrmDirectOutwardEntry.jsx";
+import FrmDirectOutwardRegRpt from "./Pages/Reports/FrmDirectOutwardRpt.jsx";
 
 function App() {
   const hostname = window.location.hostname;
@@ -109,6 +110,10 @@ function App() {
                   <Route 
                     path="/Reports/RptFileMoveTrack"
                     element={<RptFileMoveTrack />}
+                  />
+                  <Route 
+                    path="/Reports/FrmDirectOutwardRpt"
+                    element={<FrmDirectOutwardRegRpt />}
                   />
 
                 </Routes>

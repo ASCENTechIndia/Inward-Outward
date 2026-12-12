@@ -83,6 +83,9 @@ const FrmOutwardRegRpt = () => {
 
     const [tableData, setTableData] = useState([]);
     const [formattedData, setFormattedData] = useState([]);
+    const [titleName, setTitleName] = useState("");
+    const [sheetName, setSheetName] = useState("");
+    const [fileName, setFileName] = useState("");
 
     const {
         register,
@@ -95,18 +98,22 @@ const FrmOutwardRegRpt = () => {
     } = useForm({
         defaultValues: {
             fromDate: getToday(),
-            toDate: getToday()
+            toDate: getToday(),
+            outwardRadio: "All"
         }
     });
+
+    const watchRadio = watch("outwardRadio");
 
     const fetchTableData = async (data) => {
         try {
             setLoading(true);
-   
+
             const payload = {
                 ulbid: Number(ulbid),
                 fromDate: formatOracleDate(data.fromDate),
                 toDate: formatOracleDate(data.toDate),
+                type: data.outwardRadio,
                 userId
             };
 
@@ -127,7 +134,7 @@ const FrmOutwardRegRpt = () => {
                     item.SUBJECT || "",
                     item.OUTWARDMODE_NAME || "",
                     item.REMARK || "",
-                    item.DEPTNAME || ""
+                    item.VAR_DMCDEPT_DEPTNAME || ""
                 ]));
                 setFormattedData(formatted);
             } else if (response?.data?.success && response.data.data.length === 0) {
@@ -141,6 +148,28 @@ const FrmOutwardRegRpt = () => {
             setLoading(false);
         }
     }
+
+    useEffect(() => {
+        if (watchRadio === "OWD") {
+            setTitleName("जावक नोंदणी अहवाल");
+            setSheetName("Outward Register");
+            setFileName(`Outward_Register_${new Date()
+                .toISOString()
+                .slice(0, 10)}.xlsx`);
+        } else if (watchRadio === "DOWT") {
+            setTitleName("थेट जावक नोंदणी अहवाल");
+            setSheetName("Direct Outward Register");
+            setFileName(`Direct_Outward_Register_${new Date()
+                .toISOString()
+                .slice(0, 10)}.xlsx`);
+        } else {
+            setTitleName("सर्व जावक नोंदणी अहवाल");
+            setSheetName("All Outward Register");
+            setFileName(`All_Outward_Register_${new Date()
+                .toISOString()
+                .slice(0, 10)}.xlsx`);
+        }
+    }, [watchRadio]);
 
     return (
         <Layout
@@ -173,6 +202,49 @@ const FrmOutwardRegRpt = () => {
                             className="form-input-box"
                         />
                     </div>
+                    <div className="md:col-span-2">
+                        <Label text="जावक प्रकार :" />
+
+                        <div className="flex items-center gap-6 mt-2">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    value="All"
+                                    {...register("outwardRadio", {
+                                        required: "जावक प्रकार निवडणे आवश्यक आहे"
+                                    })}
+                                    className="w-4 h-4 accent-blue-600"
+                                />
+                                <span className="text-sm">सर्व</span>
+                            </label>
+
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    value="OWD"
+                                    {...register("outwardRadio")}
+                                    className="w-4 h-4 accent-blue-600"
+                                />
+                                <span className="text-sm">जावक</span>
+                            </label>
+
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    value="DOWT"
+                                    {...register("outwardRadio")}
+                                    className="w-4 h-4 accent-blue-600"
+                                />
+                                <span className="text-sm">थेट जावक</span>
+                            </label>
+                        </div>
+
+                        {errors.outwardRadio && (
+                            <p className="text-sm text-red-500 mt-1">
+                                {errors.outwardRadio.message}
+                            </p>
+                        )}
+                    </div>
                 </div>
                 <div className="flex justify-center gap-3 mt-3">
                     <Button
@@ -185,7 +257,8 @@ const FrmOutwardRegRpt = () => {
                         onClick={() => {
                             reset({
                                 toDate: getToday(),
-                                fromDate: getToday()
+                                fromDate: getToday(),
+                                outwardRadio: "All"
                             });
                             setFormattedData([]);
                             setTableData([]);
@@ -200,11 +273,9 @@ const FrmOutwardRegRpt = () => {
                             <Excel
                                 tableHeader={tableHeader}
                                 tableData={formattedData}
-                                fileName={`Outward_Register_${new Date()
-                                    .toISOString()
-                                    .slice(0, 10)}.xlsx`}
-                                sheetName="Outward Register"
-                                title="जावक नोंदणी अहवाल"
+                                fileName={fileName}
+                                sheetName={sheetName}
+                                title={titleName}
                             />
                         </div>
                         <div className="mt-3">

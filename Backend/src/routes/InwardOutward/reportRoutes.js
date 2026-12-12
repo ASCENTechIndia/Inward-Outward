@@ -7,6 +7,7 @@ const {
   getInwardNoClickList,
   getTransferDetailsReport,
   getOutwardRegReport,
+  getDirectOutwardRegReport,
 } = require("../../controllers/InwardOutward/reportController");
 const { getInwardClosePopupData } = require("../../controllers/InwardOutward/inwardController");
 
@@ -23,5 +24,6 @@ router.post(
 router.post("/getInwardNoClickList", getInwardNoClickList);
 router.post("/getTransferDetailsReport", getTransferDetailsReport);
 router.post("/getOutwardRegReport", getOutwardRegReport);
+router.post("/getDirectOutwardRegRpt", getDirectOutwardRegReport);
 
 module.exports = router;

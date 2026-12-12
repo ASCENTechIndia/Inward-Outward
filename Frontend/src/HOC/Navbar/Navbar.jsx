@@ -167,6 +167,12 @@ const STATIC_MENU = [
         MENUTITLE: "जावक नोंदणी अहवाल",
         PAGEPATH: "/Reports/FrmOutwardRegRpt",
       },
+      // {
+      //   MENUID: 505,
+      //   MENUTITLE: "थेट जावक नोंदणी अहवाल",
+      //   PAGEPATH: "/Reports/FrmDirectOutwardRpt",
+      // },
+
     ],
   },
 ];

@@ -503,6 +503,43 @@ const aoio_outward_ins = async (req, res) => {
   }
 };
 
+const outwardInsertFlagUpdateController = async (req, res) => {
+  let connection;
+  try {
+    const payload = req.body;
+    connection = await getConnection();
+
+    const query = `UPDATE aoio_outward_mas 
+            SET var_outward_type=:type 
+            WHERE num_outward_outwardid=:outId AND num_outward_outwardno=:outNumber
+    `;
+
+    const bind = {
+      type: payload.type,
+      outId: payload.outId,
+      outNumber: payload.outNumber,
+    };
+
+    const result = await connection.execute(query, bind, { autoCommit: true });
+
+    res.json({
+      success: true,
+      message: result.rowsAffected
+    });
+  } catch (error) {
+    console.error("failed to save outward data:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+};
+
 module.exports = {
   getMainReceiverCategoryDropdown,
   receiverSubCategoryDropdown,
@@ -517,4 +554,5 @@ module.exports = {
   getEmployeeNameDropdown,
   getInwardDetailByRefNo,
   aoio_outward_ins,
+  outwardInsertFlagUpdateController
 };

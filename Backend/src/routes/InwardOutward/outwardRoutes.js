@@ -14,6 +14,7 @@ const {
   getEmployeeNameDropdown,
   getInwardDetailByRefNo,
   aoio_outward_ins,
+  outwardInsertFlagUpdateController,
 } = require("../../controllers/InwardOutward/outwardController");
 const { outwardInsSchema } = require("../../validators/schemas/outWardSchema");
 
@@ -36,5 +37,6 @@ router.post("/getCcDesignationDropdown", getCcDesignationDropdown);
 router.post("/getEmployeeNameDropdown", getEmployeeNameDropdown);
 router.post("/getInwardDetailByRefNo", getInwardDetailByRefNo);
 router.post("/aoio_outward_ins", validate(outwardInsSchema), aoio_outward_ins);
+router.post("/updateOutwardFlag", outwardInsertFlagUpdateController);
 
 module.exports = router;

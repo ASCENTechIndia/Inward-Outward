@@ -1,3 +1,4 @@
+const { success } = require("zod");
 const { getConnection } = require("../../config/database");
 const oracledb = require("oracledb");
 
@@ -71,10 +72,10 @@ const getInwardRegisterReport = async (req, res) => {
     let query = `SELECT * FROM view_inw_regdet WHERE 1=1`;
     const bind = { ulbid: Number(ulbid) };
 
-    if(Number(ulbid) === 2){
+    if (Number(ulbid) === 2) {
       query += ""
     }
-    else{
+    else {
       query += "AND status <> 'C'"
     }
 
@@ -380,6 +381,73 @@ const getTransferDetailsReport = async (req, res) => {
 const getOutwardRegReport = async (req, res) => {
   let connection;
   try {
+    const { ulbid, fromDate, toDate, userId, type } = req.body;
+
+    if (!ulbid) {
+      return res.json({ success: false, errorMessage: "UlbId is required" });
+    }
+    if (!fromDate) {
+      return res.json({
+        success: false,
+        errorMessage: "From Date is required",
+      });
+    }
+    if (!toDate) {
+      return res.json({ success: false, errorMessage: "To Date is required" });
+    }
+    if (!userId) {
+      return res.json({ success: false, errorMessage: "User Id is required" })
+    }
+    if (!type) {
+      return res.json({ success: false, errorMessage: "Type is required" });
+    }
+
+    connection = await getConnection();
+
+
+    let query = `select * from view_outward_reg
+        where trunc(outdate) >= TO_DATE(:fromDate,'dd-MM-yyyy') 
+        and trunc(outdate) <= TO_DATE(:toDate,'dd-MM-yyyy') and insby=:userId and ulbid=:ulbid`;
+
+    let bind = {
+      ulbid: Number(ulbid),
+      fromDate,
+      toDate,
+      userId,
+    };
+
+    if (type === "OWD" || type === "DOWT") {
+      query += ` and outward_type=:type`;
+      bind.type = type;
+    }
+
+    console.log(query);
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getTransferDetailsReport error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+};
+
+const getDirectOutwardRegReport = async (req, res) => {
+  let connection;
+  try {
     const { ulbid, fromDate, toDate, userId } = req.body;
 
     if (!ulbid) {
@@ -394,15 +462,18 @@ const getOutwardRegReport = async (req, res) => {
     if (!toDate) {
       return res.json({ success: false, errorMessage: "To Date is required" });
     }
-    if(!userId){
-        return res.json({success: false, errorMessage: "User Id is required"})
+    if (!userId) {
+      return res.json({ success: false, errorMessage: "User Id is required" })
     }
 
     connection = await getConnection();
 
+
     const query = `select * from view_outward_reg
         where trunc(outdate) >= TO_DATE(:fromDate,'dd-MM-yyyy') 
         and trunc(outdate) <= TO_DATE(:toDate,'dd-MM-yyyy') and insby=:userId and ulbid=:ulbid`;
+
+
 
     const bind = {
       ulbid: Number(ulbid),
@@ -441,4 +512,5 @@ module.exports = {
   getInwardNoClickList,
   getTransferDetailsReport,
   getOutwardRegReport,
+  getDirectOutwardRegReport
 };
