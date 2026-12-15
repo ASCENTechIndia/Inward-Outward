@@ -77,7 +77,7 @@ const STATIC_MENU = [
   },
   {
     MENUID: 2,
-    MENUTITLE: "Congiguration",
+    MENUTITLE: "Configuration",
     children: [
       {
         MENUID: 201,
